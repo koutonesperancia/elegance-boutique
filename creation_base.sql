@@ -25,7 +25,7 @@ CREATE TABLE user (
 CREATE TABLE commande (
     id_commande INT PRIMARY KEY AUTO_INCREMENT,
     statut_commande ENUM('en_attente', 'confirmee', 'livree', 'annulee') NOT NULL DEFAULT 'en_attente',
-    date_commande DATETIME NOT NULL,
+    date_commande DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_user  INT NOT NULL,
     FOREIGN KEY (id_user) REFERENCES user(id_user)
 ) ENGINE=InnoDB;
@@ -41,6 +41,7 @@ CREATE TABLE produit (
     statut_produit BOOLEAN DEFAULT TRUE NOT NULL,
     description TEXT(500) NOT NULL,
     prix INT(10) NOT NULL,
+    CONSTRAINT chk_prix
     CHECK (prix > 0),
     id_categorie INT NOT NULL,
     FOREIGN KEY (id_categorie) REFERENCES categorie(id_categorie)
@@ -50,7 +51,8 @@ CREATE TABLE produit_taille (
     id_produit_taille INT PRIMARY KEY AUTO_INCREMENT,
     taille VARCHAR (10) NOT NULL,
     stock INT(10) NOT NULL,
-    CHECK (stock >= 0),
+    CONSTRAINT chk_stock_positif
+        CHECK (stock >= 0),
     id_produit INT NOT NULL,
     CONSTRAINT unique_taille_par_produit
         UNIQUE (id_produit, taille),
@@ -60,12 +62,14 @@ CREATE TABLE produit_taille (
 CREATE TABLE commande_ligne (
     id_commande_ligne INT PRIMARY KEY AUTO_INCREMENT,
     quantite INT(10) NOT NULL,
-    CHECK (quantite >= 1),
+    CONSTRAINT chk_quantite
+        CHECK (quantite >= 1),
     prix_unitaire INT (10) NOT NULL,
-    CHECK (prix_unitaire > 0),
+    CONSTRAINT chk_prix_unitaire
+        CHECK (prix_unitaire > 0),
     id_produit_taille INT NOT NULL,
     FOREIGN KEY (id_produit_taille) REFERENCES produit_taille(id_produit_taille),
-    id_commande INT,
+    id_commande INT NOT NULL,
     FOREIGN KEY (id_commande) REFERENCES commande(id_commande)
 ) ENGINE=InnoDB;
 CREATE TABLE produit_image(
